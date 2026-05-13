@@ -1,6 +1,8 @@
-import { NextResponse } from "next/server";
-import { getRules } from "@/lib/taxEngine";
+import { proxyGet } from "@/lib/backend";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return NextResponse.json({ ok: true, rules: getRules() });
+  return proxyGet("/api/itr/rules");
 }

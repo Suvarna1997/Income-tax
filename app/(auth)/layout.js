@@ -14,7 +14,7 @@ export default function AuthLayout({ children }) {
             Upload a salary slip. See Old vs New regime, PF insights, and personalized investment moves — all in one dashboard.
           </p>
         </div>
-        <p className="text-xs text-brand-100">© {new Date().getFullYear()} TaxWise. FY 2024-25.</p>
+        <p className="text-xs text-brand-100">© {new Date().getFullYear()} TaxWise. FY 2025-26.</p>
       </div>
       <div className="flex-1 flex items-center justify-center p-6">
         <div className="w-full max-w-md">{children}</div>

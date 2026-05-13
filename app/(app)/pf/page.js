@@ -73,17 +73,15 @@ export default function PFPage() {
       </section>
 
       <section className="card">
-        <h3 className="font-semibold mb-4">Account details</h3>
+        <h3 className="font-semibold mb-4">Contribution details</h3>
         <dl className="grid md:grid-cols-2 gap-4 text-sm">
-          <Row label="UAN" value={pf?.uan} />
-          <Row label="Employer" value={pf?.employer_name} />
           <Row label="Monthly employee contribution" value={fmt(pf?.monthly_employee_contribution)} />
           <Row label="Monthly employer contribution" value={fmt(pf?.monthly_employer_contribution)} />
           <Row label="Years of service" value={pf?.years_of_service} />
           <Row label="Last updated" value={pf?.last_updated} />
         </dl>
         <p className="text-xs text-slate-500 mt-4">
-          Mock data. Real EPFO integration would replace this with your UAN-linked PF passbook.
+          Estimate based on 12% statutory rate and {((pf?.interest_rate || 0) * 100).toFixed(2)}% interest. Connect EPFO/UAN to load real passbook data.
         </p>
       </section>
     </div>

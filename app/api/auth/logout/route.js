@@ -1,9 +1,8 @@
-import { NextResponse } from "next/server";
-import { clearAuthCookie } from "@/lib/auth";
+import { proxyJSON } from "@/lib/backend";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function POST() {
-  clearAuthCookie();
-  return NextResponse.json({ ok: true });
+  return proxyJSON("POST", "/api/auth/logout");
 }

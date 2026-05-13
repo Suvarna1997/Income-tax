@@ -25,7 +25,7 @@ export default function DashboardPage() {
 
   if (!result) return <EmptyState />;
 
-  const { summary, tax_old_regime, tax_new_regime, recommendation, pf_details } = result;
+  const { summary, tax_old_regime, tax_new_regime, recommendation, pf_details, fy, ay } = result;
   const best = recommendation.best_option;
 
   return (
@@ -33,7 +33,9 @@ export default function DashboardPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="section-title">Dashboard</h1>
-          <p className="section-sub">Snapshot of your tax position based on your last calculation.</p>
+          <p className="section-sub">
+            Tax snapshot for FY {fy || "2025-26"} · AY {ay || "2026-27"}
+          </p>
         </div>
         <div className="flex gap-2">
           <Link href="/upload" className="btn btn-secondary">Upload new slip</Link>
@@ -41,7 +43,8 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      {/* Key stats */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Stat label="Gross income" value={fmt(summary.gross_income)} />
         <Stat label="Old regime tax" value={fmt(tax_old_regime.total_tax)} />
         <Stat label="New regime tax" value={fmt(tax_new_regime.total_tax)} />
@@ -53,12 +56,27 @@ export default function DashboardPage() {
         />
       </div>
 
-      <section className="grid md:grid-cols-3 gap-4">
+      {/* Recommendation */}
+      <section className="card">
+        <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
+          <h3 className="font-semibold">Recommendation</h3>
+          <span className="pill bg-brand-50 text-brand-700 font-semibold">
+            {best === "old" ? "Old regime" : "New regime"}
+          </span>
+        </div>
+        <p className="text-sm text-slate-700">{recommendation.reason}</p>
+        <Link href="/tax-calculator" className="mt-3 inline-block text-sm text-brand-600 hover:text-brand-700 font-medium">
+          Adjust inputs to recalculate →
+        </Link>
+      </section>
+
+      {/* Quick links */}
+      <section className="grid md:grid-cols-4 gap-4">
         <Link href="/tax-calculator" className="card card-hover">
           <div className="text-2xl">⚖️</div>
           <h3 className="font-semibold mt-2">Tax calculator</h3>
           <p className="text-sm text-slate-600 mt-1">
-            Full Old vs New regime breakdown with deductions, surcharge, and cess.
+            Old vs New regime with deductions, surcharge, cess.
           </p>
           <p className="text-sm text-brand-700 mt-3 font-medium">Open →</p>
         </Link>
@@ -67,7 +85,7 @@ export default function DashboardPage() {
           <div className="text-2xl">🏦</div>
           <h3 className="font-semibold mt-2">Provident Fund</h3>
           <p className="text-sm text-slate-600 mt-1">
-            Estimated balance {fmt(pf_details?.balance)}, {pf_details?.years_of_service} years service.
+            Balance {fmt(pf_details?.balance)}, {pf_details?.years_of_service} yr service.
           </p>
           <p className="text-sm text-brand-700 mt-3 font-medium">Open →</p>
         </Link>
@@ -76,19 +94,63 @@ export default function DashboardPage() {
           <div className="text-2xl">💡</div>
           <h3 className="font-semibold mt-2">Investment moves</h3>
           <p className="text-sm text-slate-600 mt-1">
-            {result.investment_suggestions?.length || 0} suggestions based on unused deductions.
+            {result.investment_suggestions?.length || 0} tax-saving suggestions.
+          </p>
+          <p className="text-sm text-brand-700 mt-3 font-medium">Open →</p>
+        </Link>
+
+        <Link href="/learn" className="card card-hover">
+          <div className="text-2xl">📖</div>
+          <h3 className="font-semibold mt-2">Tax guide</h3>
+          <p className="text-sm text-slate-600 mt-1">
+            New to taxes? Plain-language guide, glossary, and checklist.
           </p>
           <p className="text-sm text-brand-700 mt-3 font-medium">Open →</p>
         </Link>
       </section>
 
-      <section className="card">
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="font-semibold">Recommendation</h3>
-          <span className="pill bg-brand-50 text-brand-700">{best === "old" ? "Old regime" : "New regime"}</span>
+      {/* Filing deadline banner */}
+      <section className="card bg-amber-50 border-amber-200">
+        <div className="flex items-start gap-3">
+          <span className="text-2xl flex-shrink-0">🗓️</span>
+          <div>
+            <p className="font-semibold text-amber-900">Filing deadline: July 31, 2026</p>
+            <p className="text-sm text-amber-800 mt-1">
+              ITR for FY 2025-26 must be filed by July 31, 2026 to avoid late fees. Form 16 from your employer is available after June 15, 2026.
+            </p>
+            <Link href="/learn#checklist" className="mt-2 inline-block text-sm text-amber-900 font-medium hover:underline">
+              View filing checklist →
+            </Link>
+          </div>
         </div>
-        <p className="text-sm text-slate-700">{recommendation.reason}</p>
       </section>
+
+      {/* Regime breakdown */}
+      <section className="grid md:grid-cols-2 gap-4">
+        <RegimeDetail title="Old regime" data={tax_old_regime} best={best === "old"} />
+        <RegimeDetail title="New regime" data={tax_new_regime} best={best === "new"} />
+      </section>
+    </div>
+  );
+}
+
+function RegimeDetail({ title, data, best }) {
+  return (
+    <div className={`card ${best ? "ring-2 ring-brand-500" : ""}`}>
+      <div className="flex items-center justify-between mb-3">
+        <h4 className="font-semibold">{title}</h4>
+        {best && <span className="pill bg-brand-600 text-white">Best for you</span>}
+      </div>
+      <p className="text-2xl font-bold text-slate-900">{fmt(data.total_tax)}</p>
+      <div className="mt-3 space-y-1.5 text-sm">
+        <Row label="Taxable income" value={fmt(data.taxable_income)} />
+        <Row label="Base tax" value={fmt(data.base_tax)} />
+        {data.surcharge > 0 && <Row label="Surcharge" value={fmt(data.surcharge)} />}
+        <Row label="Cess (4%)" value={fmt(data.cess)} />
+        <div className="border-t border-slate-100 pt-1.5">
+          <Row label="Total tax payable" value={fmt(data.total_tax)} bold />
+        </div>
+      </div>
     </div>
   );
 }
@@ -98,23 +160,66 @@ function Stat({ label, value, highlight, sub }) {
     <div className={`card ${highlight ? "ring-2 ring-brand-500 bg-brand-50" : ""}`}>
       <p className="text-sm text-slate-500">{label}</p>
       <p className="text-2xl font-bold mt-1 text-slate-900">{value}</p>
-      {sub ? <p className="text-xs text-slate-500 mt-1">{sub}</p> : null}
+      {sub && <p className="text-xs text-slate-500 mt-1">{sub}</p>}
+    </div>
+  );
+}
+
+function Row({ label, value, bold }) {
+  return (
+    <div className="flex justify-between">
+      <span className="text-slate-600">{label}</span>
+      <span className={`${bold ? "font-bold text-slate-900" : "font-medium text-slate-800"}`}>{value}</span>
     </div>
   );
 }
 
 function EmptyState() {
   return (
-    <div className="card text-center py-16">
-      <div className="text-5xl">📊</div>
-      <h2 className="text-xl font-semibold mt-3">No calculation yet</h2>
-      <p className="text-slate-600 mt-1 max-w-md mx-auto">
-        Upload your salary slip or go to the tax calculator to see your personalized tax insights.
-      </p>
-      <div className="mt-6 flex gap-3 justify-center">
-        <Link href="/upload" className="btn btn-primary">Upload salary slip</Link>
-        <Link href="/tax-calculator" className="btn btn-secondary">Enter manually</Link>
+    <div className="space-y-6">
+      <div>
+        <h1 className="section-title">Dashboard</h1>
+        <p className="section-sub">FY 2025-26 · AY 2026-27</p>
       </div>
+
+      <div className="card text-center py-12">
+        <div className="text-5xl">📊</div>
+        <h2 className="text-xl font-semibold mt-3">No calculation yet</h2>
+        <p className="text-slate-600 mt-1 max-w-md mx-auto">
+          Upload your salary slip or enter details manually to see your personalised tax comparison.
+        </p>
+        <div className="mt-6 flex gap-3 justify-center">
+          <Link href="/upload" className="btn btn-primary">Upload salary slip</Link>
+          <Link href="/tax-calculator" className="btn btn-secondary">Enter manually</Link>
+        </div>
+      </div>
+
+      <div className="card bg-brand-50 border-brand-200">
+        <div className="flex items-start gap-3">
+          <span className="text-2xl flex-shrink-0">📖</span>
+          <div>
+            <p className="font-semibold text-brand-900">First time filing taxes?</p>
+            <p className="text-sm text-brand-800 mt-1">
+              Our beginner's guide explains income tax, old vs new regime, Form 16, deductions, and what documents you need — in plain language.
+            </p>
+            <Link href="/learn" className="mt-2 inline-block btn btn-primary text-xs">
+              Read the guide →
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <section className="card bg-amber-50 border-amber-200">
+        <div className="flex items-start gap-3">
+          <span className="text-2xl flex-shrink-0">🗓️</span>
+          <div>
+            <p className="font-semibold text-amber-900">Filing deadline: July 31, 2026</p>
+            <p className="text-sm text-amber-800 mt-1">
+              ITR for FY 2025-26 must be filed by July 31, 2026. Your employer will provide Form 16 after June 15.
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
@@ -123,7 +228,7 @@ function Skeleton() {
   return (
     <div className="space-y-6">
       <div className="h-8 w-48 bg-slate-200 rounded animate-pulse" />
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[...Array(4)].map((_, i) => (
           <div key={i} className="h-24 bg-slate-200 rounded-xl animate-pulse" />
         ))}

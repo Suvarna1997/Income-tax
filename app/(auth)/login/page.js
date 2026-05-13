@@ -10,27 +10,11 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [emailError, setEmailError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  function validateEmail(emailValue) {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailValue) return "Email is required";
-    if (!emailRegex.test(emailValue)) return "Please enter a valid email address";
-    return "";
-  }
 
   async function submit(e) {
     e.preventDefault();
     setError("");
-    
-    // Validate email before submission
-    const emailValidationError = validateEmail(email);
-    if (emailValidationError) {
-      setEmailError(emailValidationError);
-      return;
-    }
-
     setLoading(true);
     try {
       const res = await fetch("/api/auth/login", {
@@ -54,15 +38,34 @@ function LoginForm() {
     <form onSubmit={submit} className="mt-6 space-y-4">
       <div>
         <label className="label">Email</label>
-        <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input
+          className="input"
+          type="email"
+          required
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
       </div>
       <div>
         <label className="label">Password</label>
-        <input className="input" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <input
+          className="input"
+          type="password"
+          required
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
       </div>
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      {error && <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
       <button className="btn btn-primary w-full py-2.5" disabled={loading}>
-        {loading ? "Signing in..." : "Sign in"}
+        {loading ? (
+          <span className="flex items-center justify-center gap-2">
+            <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            Signing in…
+          </span>
+        ) : "Sign in"}
       </button>
     </form>
   );
@@ -71,8 +74,8 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <div>
-      <h1 className="text-2xl font-bold">Welcome back</h1>
-      <p className="text-slate-500 mt-1">Sign in to continue to your dashboard.</p>
+      <h1 className="text-2xl font-bold text-slate-900">Welcome back</h1>
+      <p className="text-slate-500 mt-1">Sign in to your TaxWise account.</p>
 
       <Suspense fallback={<div className="mt-6 text-slate-500">Loading…</div>}>
         <LoginForm />

@@ -1,9 +1,9 @@
-import { NextResponse } from "next/server";
-import { getPfDetails } from "@/lib/pfService";
+import { proxyGet } from "@/lib/backend";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET(req) {
-  const { searchParams } = new URL(req.url);
-  const basic = parseFloat(searchParams.get("basic") || "0");
-  const years = parseInt(searchParams.get("years") || "3", 10);
-  return NextResponse.json({ ok: true, ...getPfDetails({ basic, years_of_service: years }) });
+  const { search } = new URL(req.url);
+  return proxyGet(`/api/pf/details${search}`);
 }

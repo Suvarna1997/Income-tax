@@ -71,3 +71,10 @@ html, body {
 .sidebar-link.active {
   @apply bg-brand-50 text-brand-700;
 }
+
+/* Give mobile content room above bottom-nav (only on small screens) */
+@media (max-width: 767px) {
+  main {
+    padding-bottom: 5rem;
+  }
+}

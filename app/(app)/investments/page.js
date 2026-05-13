@@ -8,6 +8,14 @@ function fmt(n) {
   return "₹" + Math.round(n).toLocaleString("en-IN");
 }
 
+const RISK_COLORS = {
+  Low: "bg-green-100 text-green-700",
+  "Medium": "bg-yellow-100 text-yellow-700",
+  "Medium-High": "bg-orange-100 text-orange-700",
+  High: "bg-red-100 text-red-700",
+  "N/A": "bg-slate-100 text-slate-600",
+};
+
 export default function InvestmentsPage() {
   const [suggestions, setSuggestions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -37,49 +45,61 @@ export default function InvestmentsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="section-title">Investment suggestions</h1>
-          <p className="section-sub">Based on how much of each deduction you’ve used so far.</p>
+          <h1 className="section-title">Tax-saving investment suggestions</h1>
+          <p className="section-sub">Based on your unused deduction limits this financial year.</p>
         </div>
         <Link href="/tax-calculator" className="btn btn-secondary">Update deductions</Link>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="card bg-amber-50 border-amber-200">
+        <p className="text-sm text-amber-900">
+          <strong>Old regime only:</strong> These deductions (80C, 80D, NPS) apply only under the old tax regime. If the new regime saves you more money overall, these investments still make sense for long-term wealth — just not for tax saving.
+        </p>
+      </div>
+
+      <div className="space-y-4">
         {suggestions.map((s) => (
           <div key={s.section} className="card">
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
               <h3 className="font-semibold text-lg">Section {s.section}</h3>
-              {s.remaining_limit ? (
-                <span className="pill bg-brand-50 text-brand-700">{fmt(s.remaining_limit)} left</span>
+              {s.remaining_limit > 0 ? (
+                <span className="pill bg-brand-50 text-brand-700 font-semibold">{fmt(s.remaining_limit)} remaining</span>
               ) : (
-                <span className="pill bg-slate-100 text-slate-600">Maxed</span>
+                <span className="pill bg-slate-100 text-slate-600">Limit maxed</span>
               )}
             </div>
-            <p className="text-sm text-slate-600">{s.note}</p>
+            <p className="text-sm text-slate-600 mb-4">{s.note}</p>
 
-            {s.options?.length ? (
-              <div className="mt-4 space-y-2">
+            {s.options?.length > 0 && (
+              <div className="space-y-3">
                 {s.options.map((o) => (
-                  <div key={o.name} className="rounded-lg border border-slate-200 p-3">
-                    <div className="flex items-center justify-between">
-                      <p className="font-medium text-slate-900">{o.name}</p>
-                      <span className="text-xs text-slate-500">{o.returns}</span>
+                  <div key={o.name} className="rounded-xl border border-slate-200 p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-semibold text-slate-900">{o.name}</p>
+                        {o.description && (
+                          <p className="text-xs text-slate-500 mt-1 leading-relaxed">{o.description}</p>
+                        )}
+                      </div>
+                      <span className="text-sm font-semibold text-brand-700 flex-shrink-0">{o.returns}</span>
                     </div>
-                    <div className="mt-1 flex gap-2">
-                      <span className="pill bg-slate-100 text-slate-600">Risk: {o.risk}</span>
+                    <div className="mt-2 flex gap-2 flex-wrap">
+                      <span className={`pill ${RISK_COLORS[o.risk] || "bg-slate-100 text-slate-600"}`}>
+                        Risk: {o.risk}
+                      </span>
                       <span className="pill bg-slate-100 text-slate-600">Lock-in: {o.lock_in}</span>
                     </div>
                   </div>
                 ))}
               </div>
-            ) : null}
+            )}
           </div>
         ))}
       </div>
 
-      <div className="card bg-amber-50 border-amber-200">
-        <p className="text-sm text-amber-900">
-          <strong>Heads up:</strong> New regime does not allow 80C / 80D / 80CCD(1B) deductions. These suggestions primarily benefit old regime filers.
-        </p>
+      <div className="card bg-blue-50 border-blue-200 text-sm text-blue-900 space-y-1">
+        <p><strong>Disclaimer:</strong> These are general suggestions based on common tax-saving instruments. Returns shown are approximate historical figures, not guarantees.</p>
+        <p>Consult a SEBI-registered financial advisor for personalised investment advice.</p>
       </div>
     </div>
   );

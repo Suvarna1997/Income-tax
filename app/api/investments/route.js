@@ -1,15 +1,13 @@
-import { NextResponse } from "next/server";
-import { getInvestmentSuggestions } from "@/lib/investmentService";
+import { proxyGet, proxyJSON } from "@/lib/backend";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  return proxyGet("/api/investments");
+}
 
 export async function POST(req) {
   const body = await req.json().catch(() => ({}));
-  const suggestions = getInvestmentSuggestions({
-    pf: body.pf || 0,
-    deductions: body.deductions || {},
-  });
-  return NextResponse.json({ ok: true, suggestions });
-}
-
-export async function GET() {
-  return NextResponse.json({ ok: true, suggestions: getInvestmentSuggestions({}) });
+  return proxyJSON("POST", "/api/investments", body);
 }

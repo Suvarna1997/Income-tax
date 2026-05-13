@@ -1,10 +1,8 @@
-import { NextResponse } from "next/server";
-import { getAuthUser } from "@/lib/auth";
+import { proxyGet } from "@/lib/backend";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const user = getAuthUser();
-  if (!user) return NextResponse.json({ ok: false, user: null }, { status: 401 });
-  return NextResponse.json({ ok: true, user });
+  return proxyGet("/api/auth/me");
 }
