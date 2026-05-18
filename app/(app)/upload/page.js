@@ -213,6 +213,25 @@ export default function UploadPage() {
             </div>
           </div>
 
+          {result.confidence === "low" && (!editedValues.basic || editedValues.basic <= 0) ? (
+            <>
+              <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                <p className="font-medium text-amber-900">Couldn't read salary slip automatically</p>
+                <p className="text-sm text-amber-800 mt-1">
+                  Try copying all text from your PDF (Ctrl+A, then Ctrl+C) and pasting it in the text box above — works better for most payroll formats.
+                </p>
+              </div>
+              <div className="flex gap-3">
+                <button className="btn btn-secondary" onClick={() => { setResult(null); setEditedValues({}); }}>
+                  Try again
+                </button>
+                <button className="btn btn-ghost text-sm" onClick={() => router.push("/tax-calculator")}>
+                  Enter manually →
+                </button>
+              </div>
+            </>
+          ) : <>
+
           {result.parse_error && (
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800">
               {result.parse_error}
@@ -296,6 +315,7 @@ export default function UploadPage() {
               Try again
             </button>
           </div>
+          </> }
         </div>
       )}
     </div>

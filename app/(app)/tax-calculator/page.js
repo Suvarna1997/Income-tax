@@ -129,8 +129,6 @@ export default function TaxCalculatorPage() {
 
 function TaxCalculatorInner() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const fromUpload = searchParams.get("from") === "upload";
 
   const [form, setForm] = useState(EMPTY);
   const [autoFilledKeys, setAutoFilledKeys] = useState(new Set());
@@ -147,23 +145,15 @@ function TaxCalculatorInner() {
       .then((d) => {
         const p = d.profile || {};
         const sal = p.salary || {};
-        const inp = p.tax_input || {};
 
-        // Track which fields came from salary slip (show "auto" badge)
-        const fromSlip = new Set(SALARY_KEYS.filter((k) => sal[k] != null && sal[k] !== 0));
-        setAutoFilledKeys(fromSlip);
-
-        setForm((f) => ({
-          ...f,
-          // Apply old calculation inputs first (has fy, rent_paid, metro, deductions, etc.)
-          ...inp,
-          // Salary fields from fresh payslip WIN over old tax_input values
-          ...Object.fromEntries(SALARY_KEYS.filter((k) => sal[k] != null).map((k) => [k, sal[k]])),
-          // Deductions come only from tax_input (salary slip doesn't have deductions)
-          deductions: { ...f.deductions, ...(inp.deductions || {}) },
-        }));
-
-        if (p.last_result) setResult(p.last_result);
+          // Pre-fill only salary fields extracted from the slip
+          const salaryOverrides = Object.fromEntries(
+            SALARY_KEYS.filter((k) => sal[k] != null && sal[k] > 0).map((k) => [k, sal[k]])
+          );
+          setAutoFilledKeys(new Set(Object.keys(salaryOverrides)));
+          setForm({ ...EMPTY, ...salaryOverrides });
+        
+        // Direct visit: form stays EMPTY — user enters manually
       })
       .finally(() => setLoadingProfile(false));
   }, []);
@@ -256,7 +246,7 @@ function TaxCalculatorInner() {
         </Link>
       </div>
 
-      {fromUpload && autoFilledKeys.size > 0 && (
+      {autoFilledKeys.size > 0 && (
         <div className="flex items-center gap-3 bg-green-50 border border-green-200 rounded-xl px-4 py-3">
           <span className="text-green-600 text-lg">✓</span>
           <div>
@@ -474,7 +464,7 @@ function ResultPanel({ result, router }) {
         AY {ay} · 4% cess included · Surcharge where applicable
       </p>
 
-      <button type="button" className="btn btn-secondary w-full" onClick={() => router.push("/dashboard")}>
+      <button type="button" className="btn btn-secondary w-full" onClick={() => { router.push("/dashboard"); router.refresh(); }}>
         View full dashboard →
       </button>
     </>
