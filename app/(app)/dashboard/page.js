@@ -25,7 +25,7 @@ export default function DashboardPage() {
 
   if (!result) return <EmptyState />;
 
-  const { summary, tax_old_regime, tax_new_regime, recommendation, pf_details, fy, ay } = result;
+  const { summary, tax_old_regime, tax_new_regime, recommendation, pf_details, fy, ay, savings_tips = [] } = result;
   const best = recommendation.best_option;
 
   return (
@@ -69,6 +69,20 @@ export default function DashboardPage() {
           Adjust inputs to recalculate →
         </Link>
       </section>
+
+      {savings_tips.length > 0 && (
+        <section>
+          <div className="mb-3">
+            <h3 className="font-semibold text-slate-900">Tax-saving tips</h3>
+            <p className="text-sm text-slate-500">Personalised ideas based on the recommended regime.</p>
+          </div>
+          <div className="grid md:grid-cols-2 gap-4">
+            {savings_tips.map((tip) => (
+              <TipCard key={tip.title} tip={tip} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Quick links */}
       <section className="grid md:grid-cols-4 gap-4">
@@ -161,6 +175,22 @@ function Stat({ label, value, highlight, sub }) {
       <p className="text-sm text-slate-500">{label}</p>
       <p className="text-2xl font-bold mt-1 text-slate-900">{value}</p>
       {sub && <p className="text-xs text-slate-500 mt-1">{sub}</p>}
+    </div>
+  );
+}
+
+function TipCard({ tip }) {
+  const colors = {
+    green: "border-green-200 bg-green-50 text-green-800",
+    blue: "border-blue-200 bg-blue-50 text-blue-800",
+    purple: "border-purple-200 bg-purple-50 text-purple-800",
+    amber: "border-amber-200 bg-amber-50 text-amber-800",
+    slate: "border-slate-200 bg-slate-50 text-slate-700",
+  };
+  return (
+    <div className={`rounded-lg border p-4 ${colors[tip.color] || colors.slate}`}>
+      <p className="font-semibold">{tip.title}</p>
+      <p className="text-sm mt-1 opacity-90">{tip.detail}</p>
     </div>
   );
 }

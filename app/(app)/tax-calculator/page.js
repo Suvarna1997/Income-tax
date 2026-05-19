@@ -441,7 +441,7 @@ function CheckField({ label, sub, checked, onChange, className = "" }) {
 }
 
 function ResultPanel({ result, router }) {
-  const { recommendation, tax_old_regime, tax_new_regime, fy, ay } = result;
+  const { recommendation, tax_old_regime, tax_new_regime, fy, ay, savings_tips = [] } = result;
   const best = recommendation.best_option;
   return (
     <>
@@ -460,6 +460,15 @@ function ResultPanel({ result, router }) {
       <RegimeCard title="Old regime" data={tax_old_regime} best={best === "old"} />
       <RegimeCard title="New regime" data={tax_new_regime} best={best === "new"} />
 
+      {savings_tips.length > 0 && (
+        <div className="space-y-3">
+          <p className="text-sm font-semibold text-slate-800">Tax-saving tips</p>
+          {savings_tips.map((tip) => (
+            <TipCard key={tip.title} tip={tip} />
+          ))}
+        </div>
+      )}
+
       <p className="text-center text-xs text-slate-400">
         AY {ay} · 4% cess included · Surcharge where applicable
       </p>
@@ -468,6 +477,22 @@ function ResultPanel({ result, router }) {
         View full dashboard →
       </button>
     </>
+  );
+}
+
+function TipCard({ tip }) {
+  const colors = {
+    green: "border-green-200 bg-green-50 text-green-800",
+    blue: "border-blue-200 bg-blue-50 text-blue-800",
+    purple: "border-purple-200 bg-purple-50 text-purple-800",
+    amber: "border-amber-200 bg-amber-50 text-amber-800",
+    slate: "border-slate-200 bg-slate-50 text-slate-700",
+  };
+  return (
+    <div className={`rounded-lg border p-3 ${colors[tip.color] || colors.slate}`}>
+      <p className="text-sm font-semibold">{tip.title}</p>
+      <p className="text-xs mt-1 opacity-90 leading-relaxed">{tip.detail}</p>
+    </div>
   );
 }
 
